@@ -151,7 +151,7 @@ void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t colo
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// Function to draw the z-tested pixel at x,y position 
+// Function to draw the z-tested pixel at x,y position with flat color
 ///////////////////////////////////////////////////////////////////////////////
 
 void draw_triangle_pixel(
@@ -181,9 +181,6 @@ void draw_triangle_pixel(
 	vect3_normalize(&interpolated_normal);
 
 
-	//printf("Interpolated Normal: (%f, %f, %f)\n", interpolated_normal.x, interpolated_normal.y, interpolated_normal.z);
-
-	//vect3_t target_position = vect3_new(x, y, interpolated_reciprocal_w);
 	vect3_t target_position = vect3_new(0.0f, 0.0f, 1.0f);
 
 	vect3_t view_direction = vect3_sub(get_camera_position(), target_position);
@@ -212,7 +209,9 @@ void draw_triangle_texel(
 	vect4_t point_a, vect4_t point_b, vect4_t point_c, 
 	tex2_t a_uv, tex2_t b_uv, tex2_t c_uv,
 	vect3_t n0, vect3_t n1, vect3_t n2,
-	float light_intensity_factor, uint32_t flat_color
+	float light_intensity_factor, 
+	vect3_t c0, vect3_t c1, vect3_t c2,
+	uint32_t flat_color
 ){
 	vect2_t p = {x, y};
 
@@ -255,22 +254,16 @@ void draw_triangle_texel(
 	vect3_t interpolated_normal = vect3_add(vect3_mul(n0, alpha), vect3_add(vect3_mul(n1, beta), vect3_mul(n2, gamma)));
 	vect3_normalize(&interpolated_normal);
 
-	//vect3_t target_position = vect3_new(x, y, interpolated_reciprocal_w);
-
 	vect3_t target_position = vect3_new(0.0f, 0.0f, 1.0f);
 
 	vect3_t view_direction = vect3_sub(get_camera_position(), target_position);
 
 
 	//Interpolate vertex colors
-	//vect3_t interpolated_color = vect3_add(vect3_mul(c0, alpha), vect3_add(vect3_mul(c1, beta), vect3_mul(c2, gamma)));
+	vect3_t interpolated_color = vect3_add(vect3_mul(c0, alpha), vect3_add(vect3_mul(c1, beta), vect3_mul(c2, gamma)));
 
 	//Pack the final color into uint32_t
-	//uint32_t gouraud_color = pack_color(interpolated_color.x, interpolated_color.y, interpolated_color.z, 1.0); //Assuming full opacity;
-
-	//Phong shading
-	/*uint32_t phong_color = blinn_phong_shading(interpolated_normal, get_light_direction(), view_direction,
-		get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());*/
+	uint32_t gouraud_color = pack_color(interpolated_color.x, interpolated_color.y, interpolated_color.z, 1.0); //Assuming full opacity;
 
 
 	//only draw the pixel if the depth value is less than the one perviously stored in the z-buffer
@@ -284,42 +277,33 @@ void draw_triangle_texel(
 		vect4_t pixel_color = vect4_new(0.0, 0.0, 0.0, 0.0);
 		unpack_color(texture_pixel, &pixel_color.x, &pixel_color.y, &pixel_color.z, &pixel_color.w);
 
-		//vect4_t phong_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
-		//unpack_color(phong_color, &phong_shading.x, &phong_shading.y, &phong_shading.z, &phong_shading.w);
-
 		vect4_t flat_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
 		unpack_color(flat_color, &flat_shading.x, &flat_shading.y, &flat_shading.z, &flat_shading.w);
 
+		vect4_t gouraud_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
+		unpack_color(gouraud_color, &gouraud_shading.x, &gouraud_shading.y, &gouraud_shading.z, &gouraud_shading.w);
 
-		//vect4_t diffuse_light = vect4_new(0.0, 0.0, 0.0, 0.0); 
-		//vect4_t ambient_light = vect4_new(0.0, 0.0, 0.0, 0.0);
-		//vect4_t specular_light = vect4_new(0.0, 0.0, 0.0, 0.0);
 
-		//unpack_color(diffuse, &diffuse_light.x, &diffuse_light.y, &diffuse_light.z, &diffuse_light.w);
-		//unpack_color(ambient, &ambient_light.x, &ambient_light.y, &ambient_light.z, &ambient_light.w);
-		//unpack_color(specular, &specular_light.x, &specular_light.y, &specular_light.z, &specular_light.w);
-		//
-		//vect3_t unpacked_color = vect3_add(vect3_from_vect4(ambient_light), 
-		//vect3_add(vect3_from_vect4(diffuse_light), vect3_from_vect4(specular_light)));
-		//unpacked_color = vect3_div(unpacked_color, 3.0);
-
-		//unpacked_color.x *= pixel_color.x;
-		//unpacked_color.y *= pixel_color.y;
-		//unpacked_color.z *= pixel_color.z;
-
-		////Pack the final color into uint32_t
-		//uint32_t shaded_texture_pixel = pack_color(unpacked_color.x, unpacked_color.y, unpacked_color.z, 1.0); //Assuming full opacity
-
-		//vect4_t result = mul_colors(pixel_color, flat_shading);
-
-		vect4_t result = {
+		vect4_t flat_result = {
 			pixel_color.x * flat_shading.x,
 			pixel_color.y * flat_shading.y,
 			pixel_color.z * flat_shading.z,
 		};
 
-		uint32_t shaded_texture_pixel = pack_color(result.x, result.y, result.z, result.w);	
-		draw_pixel(x, y, shaded_texture_pixel);
+
+		vect4_t gouraud_result = {
+			pixel_color.x * gouraud_shading.x,
+			pixel_color.y * gouraud_shading.y,
+			pixel_color.z * gouraud_shading.z,
+		};
+
+		uint32_t unlit_shader = texture_pixel;
+		uint32_t flat_shader = pack_color(flat_result.x, flat_result.y, flat_result.z, flat_result.w);
+		uint32_t gouraud_shader = pack_color(gouraud_result.x, gouraud_result.y, gouraud_result.z, gouraud_result.w);
+
+
+
+		draw_pixel(x, y, gouraud_shader);
 
 		//update the z-buffer value with the 1/w value of this current pixel
 		update_z_buffer_at(x,y,interpolated_reciprocal_w);
@@ -475,7 +459,9 @@ void draw_textured_triangle(
 	int x1, int y1, float z1, float w1, float u1, float v1,
 	int x2, int y2, float z2, float w2, float u2, float v2,
 	vect3_t n0, vect3_t n1, vect3_t n2,
-	upng_t* texture, float light_intensity_factor, uint32_t color) {
+	upng_t* texture, float light_intensity_factor, 
+	vect3_t c0, vect3_t c1, vect3_t c2,
+	uint32_t color) {
 
 	//TODO:
 	//loop all the pixels of the triangle to render them based on the 
@@ -550,7 +536,7 @@ void draw_textured_triangle(
 			for (int x = x_start; x < x_end; x++)
 			{
 				//Draw our pixel with the color that comes from the texture
-				draw_triangle_texel(x, y, texture, point_a, point_b, point_c, a_uv, b_uv, c_uv, n0, n1, n2, light_intensity_factor, color);
+				draw_triangle_texel(x, y, texture, point_a, point_b, point_c, a_uv, b_uv, c_uv, n0, n1, n2, light_intensity_factor, c0, c1, c2, color);
 			}
 		}
 	}
@@ -578,11 +564,12 @@ void draw_textured_triangle(
 			}
 			for (int x = x_start; x < x_end; x++){
 				//Draw our pixel with the color that comes from the texture
-				draw_triangle_texel(x, y, texture, point_a, point_b, point_c, a_uv, b_uv, c_uv, n0, n1, n2, light_intensity_factor, color);
+				draw_triangle_texel(x, y, texture, point_a, point_b, point_c, a_uv, b_uv, c_uv, n0, n1, n2, light_intensity_factor, c0, c1, c2, color);
 			}
 		}
 	}
 }
+
 
 static bool is_top_left(vect2_t* start, vect2_t* end) {
 	
@@ -600,6 +587,9 @@ static int edge_cross(vect2_t* a, vect2_t* b, vect2_t* p) {
 	return ab.x * ap.y - ab.y * ap.x;
 }
 
+////////////////////////////////////////////////////////////////////////////
+//Draw a filled triangle with Axis Aligned Bounding Box (AABB) Method
+////////////////////////////////////////////////////////////////////////////
 void draw_aabb_triangle(
 	int x0, int y0, float z0, float w0,
 	int x1, int y1, float z1, float w1,
@@ -666,7 +656,7 @@ void draw_aabb_triangle(
 				vect3_t view_direction = vect3_sub(get_camera_position(), target_position);
 
 				//Phong shading
-				uint32_t phong_color = blinn_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
+				uint32_t phong_color = simple_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
 					get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
 				//Interpolate vertex colors
@@ -689,6 +679,11 @@ void draw_aabb_triangle(
 	}
 }
 
+
+//////////////////////////////////////////////////////////////////////////////////
+// Draw a textured triangle with the Axis Aligned Bounding Box (AABB) method
+//////////////////////////////////////////////////////////////////////////////////
+
 void draw_aabb_textured_triangle(
 	int x0, int y0, float z0, float w0, float u0, float v0,
 	int x1, int y1, float z1, float w1, float u1, float v1,
@@ -703,7 +698,7 @@ void draw_aabb_textured_triangle(
 
 ) {
 
-	////flip the v component to account for inverted uv-coordinates (v grows downwards)
+	//flip the v component to account for inverted uv-coordinates (v grows downwards)
 	v0 = 1.0 - v0;
 	v1 = 1.0 - v1;
 	v2 = 1.0 - v2;
@@ -828,7 +823,6 @@ void draw_aabb_textured_triangle(
 					///Sample the texture maps
 					//get diffuse texture
 
-
 					uint32_t* texture_buffer = (uint32_t*)upng_get_buffer(texture);
 					uint32_t texture_pixel = texture_buffer[(texture_width * tex_y) + tex_x];
 					
@@ -859,39 +853,22 @@ void draw_aabb_textured_triangle(
 					
 				
 					///*************** Call Fragment Shading Model ***************///
-					//Phong Reflection model
+
+					//Blinn-Phong Reflection model <- no normal mapping
+					uint32_t simple_phong_color = simple_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
+						texture_pixel, get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
+					
+					//Phong Reflection model <- add normal mapping
 					uint32_t phong_color = phong_reflection(interpolated_normal, interpolated_tangent, interpolated_bitangent, 
 						get_light_direction(), view_direction,texture_pixel, glowmap_pixel, roughmap_pixel, tangent_normal, get_material_shininess());
 
-					//Blinn-Phong Reflection model 
-					uint32_t blinn_phong_color = blinn_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
-						texture_pixel, get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
-					//PBR reflection model
-					uint32_t pbr_color = pbr_reflection(interpolated_normal, interpolated_tangent, interpolated_bitangent,
-						get_light_direction(), view_direction, texture_pixel, tangent_normal,  metallic_pixel, roughmap_pixel, ao_pixel);
-
+					//PBR reflection model 
 					uint32_t pbr_mr_color = BRDF_PBR_MetallicRoughness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
 						get_light_direction(), view_direction, texture_pixel, tangent_normal, metallic_pixel, roughmap_pixel, ao_pixel);
 
 					uint32_t pbr_sg_color = BRDF_PBR_SpecularGlossiness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
 						get_light_direction(), view_direction, texture_pixel, tangent_normal, metallic_pixel, roughmap_pixel, ao_pixel);
-
-					///unpack the texture pixel to pixel color 
-					//vect4_t pixel_color = vect4_new(0.0, 0.0, 0.0, 0.0);
-					//unpack_color(texture_pixel, &pixel_color.x, &pixel_color.y, &pixel_color.z, &pixel_color.w);
-
-					//vect4_t blinn_phong_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
-					//unpack_color(blinn_phong_color, &blinn_phong_shading.x, &blinn_phong_shading.y, &blinn_phong_shading.z, &blinn_phong_shading.w);
-
-					//vect4_t flat_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
-					//unpack_color(flat_color, &flat_shading.x, &flat_shading.y, &flat_shading.z, &flat_shading.w);
-
-					//vect4_t gouraud_shading = vect4_new(0.0, 0.0, 0.0, 0.0);
-					//unpack_color(gouraud_color, &gouraud_shading.x, &gouraud_shading.y, &gouraud_shading.z, &gouraud_shading.w);
-
-					//vect4_t result = mul_colors(pixel_color, blinn_phong_shading);
-					//uint32_t shaded_texture_pixel = pack_color(result.x, result.y, result.z, result.w);
 
 
 					interpolated_normal.x = CLAMP(interpolated_normal.x, 0.0f, 1.0f);
@@ -904,7 +881,7 @@ void draw_aabb_textured_triangle(
 						
 
 					// Draw a pixel at position (x,y) with a color
-					draw_pixel(x, y, pbr_color);
+					draw_pixel(x, y, pbr_sg_color);
 
 					// Update the z-buffer value with the 1/w of this current pixel
 					update_z_buffer_at(x, y, interpolated_reciprocal_w);

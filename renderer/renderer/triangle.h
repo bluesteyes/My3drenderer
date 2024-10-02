@@ -78,7 +78,9 @@ void draw_textured_triangle(
 	int x1, int y1, float z1, float w1, float u1, float v1,
 	int x2, int y2, float z2, float w2, float u2, float v2,
 	vect3_t n0, vect3_t n1, vect3_t n2,
-	upng_t* texture, float light_intensity_factor, uint32_t color);
+	upng_t* texture, float light_intensity_factor, 
+	vect3_t c0, vect3_t c1, vect3_t c2,
+	uint32_t color);
 
 void draw_triangle_pixel( 
 	int x, int y,   
@@ -92,7 +94,9 @@ void draw_triangle_texel(int x, int y, upng_t* texture,
 	vect4_t point_a, vect4_t point_b, vect4_t point_c,
 	tex2_t a_uv, tex2_t b_uv, tex2_t c_uv, 
 	vect3_t n0, vect3_t n1, vect3_t n2,
-	float light_intensity_factor, uint32_t color);
+	float light_intensity_factor, 
+	vect3_t c0, vect3_t c1, vect3_t c2,
+	uint32_t color);
 
 vect3_t get_face_normal(vect4_t vertices[3]);
 

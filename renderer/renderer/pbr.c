@@ -11,8 +11,6 @@ vect3_t lerp(vect3_t a, vect3_t b, float t) {
 	return vect3_add(vect3_mul(a, (1.0f - t)), vect3_mul(b, t));
 }
 
-
-
 // Function to compute the Schlick-GGX geometric attenuation factor
 float GeometrySchlickGGX(float NdotV, float roughness) {
     float alpha = roughness;
@@ -51,8 +49,10 @@ vect3_t FresnelSchlick(float cosTheta, vect3_t F0) {
     return lerp(F0, (vect3_t) { 1.0f, 1.0f, 1.0f }, powf(1.0f - cosTheta, 5.0f));
 }
 
-
+/////////////////////////////////////////////////////////////////////////////
 // BRDF calculation for PBR using metallic-roughness workflow
+/////////////////////////////////////////////////////////////////////////////
+
 uint32_t BRDF_PBR_MetallicRoughness(vect3_t normal, vect3_t tangent, vect3_t bitangent, vect3_t light_direction,
     vect3_t view_direction, uint32_t albedo_map, uint32_t normal_map, uint32_t metallic_map,
     uint32_t roughness_map, uint32_t ao_map) {
@@ -170,8 +170,10 @@ uint32_t BRDF_PBR_MetallicRoughness(vect3_t normal, vect3_t tangent, vect3_t bit
 }
 
 
-
+//////////////////////////////////////////////////////////////////////////////////////
 // BRDF calculation for PBR using specular-glossiness workflow
+//////////////////////////////////////////////////////////////////////////////////////
+
 uint32_t BRDF_PBR_SpecularGlossiness(vect3_t normal, vect3_t tangent, vect3_t bitangent, vect3_t light_direction,
     vect3_t view_direction, uint32_t albedo_map, uint32_t normal_map, uint32_t specular_map,
     uint32_t glossiness_map, uint32_t ao_map) {

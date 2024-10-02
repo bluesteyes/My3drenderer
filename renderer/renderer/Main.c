@@ -148,20 +148,20 @@ void setup()
 	//);
 
 
-	//load_mesh_with_pbr(
-	//	"./assets/rivet.obj",
-	//	"./assets/rivet_diffuse.png",
-	//	"./assets/rivet_normal.png",
-	//	"./assets/rivet_diffuse.png",
-	//	"./assets/rivet_roughness.png",
-	//	"./assets/rivet_metallic.png",
-	//	"./assets/rivet_diffuse.png",
-	//	vect3_new(1, 1, 1),
-	//	vect3_new(0, 0, +3.5),
-	//	vect3_new(0.3, 1.8, 0.3)
-	//);
-
 	load_mesh_with_pbr(
+		"./assets/rivet.obj",
+		"./assets/rivet_diffuse.png",
+		"./assets/rivet_normal.png",
+		"./assets/rivet_diffuse.png",
+		"./assets/rivet_roughness.png",
+		"./assets/rivet_metallic.png",
+		"./assets/rivet_diffuse.png",
+		vect3_new(1, 1, 1),
+		vect3_new(0, 0, +3.5),
+		vect3_new(0.3, 1.8, 0.3)
+	);
+
+	/*load_mesh_with_pbr(
 		"./assets/Lighter.obj",
 		"./assets/Lighter_B.png",
 		"./assets/Lighter_N.png",
@@ -172,7 +172,7 @@ void setup()
 		vect3_new(1, 1, 1),
 		vect3_new(0, 0, +3),
 		vect3_new(0.0, 1.3, 0.0)
-	);
+	);*/
 
 
 	//load_mesh_with_pbr(
@@ -278,27 +278,27 @@ void process_input(void)
 			}
 
 
-			if (event.key.keysym.sym == SDLK_F11) {
+			if (event.key.keysym.sym == SDLK_e) {
 				set_camera_position_y(get_camera_position().y + 3.0 * delta_time);
 				break;		
 			}
-			if (event.key.keysym.sym == SDLK_F12) {
+			if (event.key.keysym.sym == SDLK_q) {
 				set_camera_position_y(get_camera_position().y - 3.0 * delta_time);
 				break;
 			}
-			if (event.key.keysym.sym == SDLK_F7) {
+			if (event.key.keysym.sym == SDLK_d) {
 				set_camera_position_x(get_camera_position().x + 3.0 * delta_time);
 				break;
 			}
-			if (event.key.keysym.sym == SDLK_F8) {
+			if (event.key.keysym.sym == SDLK_a) {
 				set_camera_position_x(get_camera_position().x - 3.0 * delta_time);
 				break;
 			}
-			if (event.key.keysym.sym == SDLK_F9) {
+			if (event.key.keysym.sym == SDLK_w) {
 				set_camera_pitch(get_camera_pitch() + 1.0 * delta_time);
 				break;
 			}
-			if (event.key.keysym.sym == SDLK_F10) {
+			if (event.key.keysym.sym == SDLK_s) {
 				set_camera_pitch(get_camera_pitch() - 1.0 * delta_time);
 				break;
 			}
@@ -562,21 +562,21 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			vect3_normalize(&view_direction_a);
 
 			//get flat shading triangle face color
-			uint32_t triangle_color = blinn_phong_reflection(face_normal, get_light_direction(), view_direction_a,
+			uint32_t triangle_color = simple_phong_reflection(face_normal, get_light_direction(), view_direction_a,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
 
 			//printf("Transformed Vertex Normals: (%f, %f, %f)\n", transformed_vertex_normals[0].x, transformed_vertex_normals[0].y, transformed_vertex_normals[0].z);
 
 			//get gouraud shading triangle vertex color 
-			uint32_t vertex_color_a = blinn_phong_reflection(triangles_after_clipping->normals[0], get_light_direction(), view_direction_a,
+			uint32_t vertex_color_a = simple_phong_reflection(triangles_after_clipping->normals[0], get_light_direction(), view_direction_a,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 	
 
-			uint32_t vertex_color_b = blinn_phong_reflection(triangles_after_clipping->normals[1], get_light_direction(), view_direction_b,
+			uint32_t vertex_color_b = simple_phong_reflection(triangles_after_clipping->normals[1], get_light_direction(), view_direction_b,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
-			uint32_t vertex_color_c = blinn_phong_reflection(triangles_after_clipping->normals[2], get_light_direction(), view_direction_c,
+			uint32_t vertex_color_c = simple_phong_reflection(triangles_after_clipping->normals[2], get_light_direction(), view_direction_c,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
 
@@ -759,6 +759,7 @@ void render(void){
 				triangle.normals[0], triangle.normals[1], triangle.normals[2], //VERTEX NORMAL A,B,C
 				triangle.texture,
 				triangle.light_intensity_factor,
+				triangle.vertex_colors[0], triangle.vertex_colors[1], triangle.vertex_colors[2], // VERTEX COLOR C0,C1,C2
 				triangle.color
 			);
 		}
