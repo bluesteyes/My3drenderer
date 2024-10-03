@@ -60,7 +60,7 @@ void draw_aabb_triangle(
 	vect3_t c0, vect3_t c1, vect3_t c2,
 	uint32_t flat_color);
 
-void draw_aabb_textured_triangle(
+void draw_aabb_multi_textured_triangle(
 	int x0, int y0, float z0, float w0, float u0, float v0,
 	int x1, int y1, float z1, float w1, float u1, float v1,
 	int x2, int y2, float z2, float w2, float u2, float v2,
@@ -70,6 +70,15 @@ void draw_aabb_textured_triangle(
 	vect3_t c0, vect3_t c1, vect3_t c2,
 	upng_t* texture, upng_t* normalmap, upng_t* glowmap, upng_t* roughmap,
 	upng_t* metallic, upng_t* ao,
+	uint32_t flat_color);
+
+void draw_aabb_base_textured_triangle(
+	int x0, int y0, float z0, float w0, float u0, float v0,
+	int x1, int y1, float z1, float w1, float u1, float v1,
+	int x2, int y2, float z2, float w2, float u2, float v2,
+	vect3_t n0, vect3_t n1, vect3_t n2,
+	vect3_t c0, vect3_t c1, vect3_t c2,
+	upng_t* texture,
 	uint32_t flat_color);
 
 

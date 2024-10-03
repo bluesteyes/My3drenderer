@@ -556,27 +556,27 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			vect3_normalize(&view_direction_a);
 
 			vect3_t view_direction_b = vect3_sub(get_camera_position(), vect3_from_vect4(transformed_vertices[1]));
-			vect3_normalize(&view_direction_a);
+			vect3_normalize(&view_direction_b);
 
 			vect3_t view_direction_c = vect3_sub(get_camera_position(), vect3_from_vect4(transformed_vertices[2]));
-			vect3_normalize(&view_direction_a);
+			vect3_normalize(&view_direction_c);
 
-			//get flat shading triangle face color
+			//get flat shading triangle face light color
 			uint32_t triangle_color = simple_phong_reflection(face_normal, get_light_direction(), view_direction_a,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
-
+			
 			//printf("Transformed Vertex Normals: (%f, %f, %f)\n", transformed_vertex_normals[0].x, transformed_vertex_normals[0].y, transformed_vertex_normals[0].z);
 
-			//get gouraud shading triangle vertex color 
-			uint32_t vertex_color_a = simple_phong_reflection(triangles_after_clipping->normals[0], get_light_direction(), view_direction_a,
-				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
-	
-
-			uint32_t vertex_color_b = simple_phong_reflection(triangles_after_clipping->normals[1], get_light_direction(), view_direction_b,
+			//get gouraud shading triangle vertex light color 
+			uint32_t vertex_color_a = simple_phong_reflection(transformed_vertex_normals[0], get_light_direction(), view_direction_a,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
-			uint32_t vertex_color_c = simple_phong_reflection(triangles_after_clipping->normals[2], get_light_direction(), view_direction_c,
+
+			uint32_t vertex_color_b = simple_phong_reflection(transformed_vertex_normals[1], get_light_direction(), view_direction_b,
+				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
+
+			uint32_t vertex_color_c = simple_phong_reflection(transformed_vertex_normals[2], get_light_direction(), view_direction_c,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
 
@@ -752,20 +752,30 @@ void render(void){
 		}
 		//draw textured triangle
 		if (should_render_texture_triangle()){
-			draw_textured_triangle(
+			//draw_textured_triangle(
+			//	triangle.points[0].x, triangle.points[0].y, triangle.points[0].z, triangle.points[0].w, triangle.texcoords[0].u, triangle.texcoords[0].v, //VERTEX A
+			//	triangle.points[1].x, triangle.points[1].y, triangle.points[1].z, triangle.points[1].w, triangle.texcoords[1].u, triangle.texcoords[1].v, //VERTEX B
+			//	triangle.points[2].x, triangle.points[2].y, triangle.points[2].z, triangle.points[2].w, triangle.texcoords[2].u, triangle.texcoords[2].v, //VERTEX C
+			//	triangle.normals[0], triangle.normals[1], triangle.normals[2], //VERTEX NORMAL A,B,C
+			//	triangle.texture,
+			//	triangle.light_intensity_factor,
+			//	triangle.vertex_colors[0], triangle.vertex_colors[1], triangle.vertex_colors[2], // VERTEX COLOR C0,C1,C2
+			//	triangle.color
+			//);
+			draw_aabb_base_textured_triangle(
 				triangle.points[0].x, triangle.points[0].y, triangle.points[0].z, triangle.points[0].w, triangle.texcoords[0].u, triangle.texcoords[0].v, //VERTEX A
 				triangle.points[1].x, triangle.points[1].y, triangle.points[1].z, triangle.points[1].w, triangle.texcoords[1].u, triangle.texcoords[1].v, //VERTEX B
 				triangle.points[2].x, triangle.points[2].y, triangle.points[2].z, triangle.points[2].w, triangle.texcoords[2].u, triangle.texcoords[2].v, //VERTEX C
 				triangle.normals[0], triangle.normals[1], triangle.normals[2], //VERTEX NORMAL A,B,C
-				triangle.texture,
-				triangle.light_intensity_factor,
 				triangle.vertex_colors[0], triangle.vertex_colors[1], triangle.vertex_colors[2], // VERTEX COLOR C0,C1,C2
+				triangle.texture,
 				triangle.color
 			);
+
 		}
 		//daw aabb textured triangle
 		if (should_render_aabb_texture_triangle()){
-			draw_aabb_textured_triangle(
+			draw_aabb_multi_textured_triangle(
 				triangle.points[0].x, triangle.points[0].y, triangle.points[0].z, triangle.points[0].w, triangle.texcoords[0].u, triangle.texcoords[0].v, //VERTEX A
 				triangle.points[1].x, triangle.points[1].y, triangle.points[1].z, triangle.points[1].w, triangle.texcoords[1].u, triangle.texcoords[1].v, //VERTEX B
 				triangle.points[2].x, triangle.points[2].y, triangle.points[2].z, triangle.points[2].w, triangle.texcoords[2].u, triangle.texcoords[2].v, //VERTEX C
