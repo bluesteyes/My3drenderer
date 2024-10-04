@@ -852,14 +852,14 @@ void draw_aabb_multi_textured_triangle(
 					///*************** Call Fragment Shading Model ***************///
 					
 					//Phong Reflection model <- add normal mapping
-					uint32_t phong_color = phong_reflection(interpolated_normal, interpolated_tangent, interpolated_bitangent, 
+					uint32_t phong_shader = phong_reflection(interpolated_normal, interpolated_tangent, interpolated_bitangent, 
 						get_light_direction(), view_direction,texture_pixel, glowmap_pixel, roughmap_pixel, tangent_normal, get_material_shininess());
 
 					//PBR reflection model 
-					uint32_t pbr_mr_color = BRDF_PBR_MetallicRoughness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
+					uint32_t pbr_mr_shader = BRDF_PBR_MetallicRoughness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
 						get_light_direction(), view_direction, texture_pixel, tangent_normal, metallic_pixel, roughmap_pixel, ao_pixel);
 
-					uint32_t pbr_sg_color = BRDF_PBR_SpecularGlossiness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
+					uint32_t pbr_sg_shader = BRDF_PBR_SpecularGlossiness(interpolated_normal, interpolated_tangent, interpolated_bitangent,
 						get_light_direction(), view_direction, texture_pixel, tangent_normal, metallic_pixel, roughmap_pixel, ao_pixel);
 
 
@@ -873,7 +873,7 @@ void draw_aabb_multi_textured_triangle(
 						
 
 					// Draw a pixel at position (x,y) with a color
-					draw_pixel(x, y, pbr_sg_color);
+					draw_pixel(x, y, pbr_sg_shader);
 
 					// Update the z-buffer value with the 1/w of this current pixel
 					update_z_buffer_at(x, y, interpolated_reciprocal_w);
@@ -1030,7 +1030,7 @@ void draw_aabb_base_textured_triangle(
 					///*************** Call Fragment Shading Model ***************///
 
 					//Simple Blinn-Phong Reflection model <- no normal mapping
-					uint32_t simple_phong_color = simple_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
+					uint32_t simple_phong_shader = simple_phong_reflection(interpolated_normal, get_light_direction(), view_direction,
 						texture_pixel, get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
 					
@@ -1061,7 +1061,7 @@ void draw_aabb_base_textured_triangle(
 					
 
 					// Draw a pixel at position (x,y) with a color
-					draw_pixel(x, y, gouraud_shader);
+					draw_pixel(x, y, simple_phong_shader);
 
 					// Update the z-buffer value with the 1/w of this current pixel
 					update_z_buffer_at(x, y, interpolated_reciprocal_w);

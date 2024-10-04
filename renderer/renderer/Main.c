@@ -50,10 +50,10 @@ mat4_t normal_matrix;
 void setup()
 {
 	//Initialize light direction and light color
-	init_light(vect3_new(0.0f, 0.0f, 1.0f), vect3_new(1.0f, 1.0f, 1.0f), 0.2);
+	init_light(vect3_new(0.0f, 0.0f, 1.0f), vect3_new(1.0f, 1.0f, 1.0f), 0.2f);
 	
 	//Initialize material
-	init_material(0xFFFFFFFF, 128.0f, 0.3f);
+	init_material(0xFFFFFFFF, 128.0f, 0.2f);
 
 	//Initialize camera
 	vect3_t position = vect3_new(0, 0, 0);
@@ -110,18 +110,33 @@ void setup()
 	//	vect3_new(-1, 0, 0)
 	//);
 
-	//load_mesh_with_pbr(
-	//	"./assets/gun.obj",
-	//	"./assets/gun_diffuse.png",
-	//	"./assets/gun_normal.png",
-	//	"./assets/gun_metallic.png",
-	//	"./assets/gun_roughness.png",
-	//	"./assets/gun_metallic.png",
-	//	"./assets/gun_diffuse.png",
-	//	vect3_new(1, 1,   1),
-	//	vect3_new(0, 0,  +6),
-	//	vect3_new(0, 0,   0)
-	//);
+	load_mesh_with_pbr(
+		"./assets/gun.obj",
+		"./assets/gun_diffuse.png",
+		"./assets/gun_normal.png",
+		"./assets/gun_metallic.png",
+		"./assets/gun_roughness.png",
+		"./assets/gun_metallic.png",
+		"./assets/gun_diffuse.png",
+	 
+		vect3_new(1, 1,   1),
+		vect3_new(0, 0,  +6),
+		vect3_new(0.3, 0.1, 0.1)
+		//vect3_new(0, 0,   0)
+	);
+
+	/*load_mesh_with_pbr(
+		"./assets/rivet.obj",
+		"./assets/rivet_diffuse.png",
+		"./assets/rivet_normal.png",
+		"./assets/rivet_diffuse.png",
+		"./assets/rivet_roughness.png",
+		"./assets/rivet_metallic.png",
+		"./assets/rivet_diffuse.png",
+		vect3_new(1, 1, 1),
+		vect3_new(0, 0, +3.5),
+		vect3_new(0.3, 1.8, 0.3)
+	);*/
 
 	//load_mesh_with_normalmap(
 	//"./assets/snowman.obj",
@@ -148,18 +163,6 @@ void setup()
 	//);
 
 
-	load_mesh_with_pbr(
-		"./assets/rivet.obj",
-		"./assets/rivet_diffuse.png",
-		"./assets/rivet_normal.png",
-		"./assets/rivet_diffuse.png",
-		"./assets/rivet_roughness.png",
-		"./assets/rivet_metallic.png",
-		"./assets/rivet_diffuse.png",
-		vect3_new(1, 1, 1),
-		vect3_new(0, 0, +3.5),
-		vect3_new(0.3, 1.8, 0.3)
-	);
 
 	/*load_mesh_with_pbr(
 		"./assets/Lighter.obj",
@@ -175,18 +178,18 @@ void setup()
 	);*/
 
 
-	//load_mesh_with_pbr(
-	//	"./assets/car.obj",
-	//	"./assets/car_B.png",
-	//	"./assets/car_N.png",
-	//	"./assets/car_G.png",
-	//	"./assets/car_R.png",
-	//	"./assets/car_M.png",
-	//	"./assets/car_B.png",
-	//	vect3_new(1, 1, 1),
-	//	vect3_new(0, 0, +4),
-	//	vect3_new(0.0, 2.5, 0.0)
-	//);
+	/*load_mesh_with_pbr(
+		"./assets/car.obj",
+		"./assets/car_b.png",
+		"./assets/car_n.png",
+		"./assets/car_g.png",
+		"./assets/car_r.png",
+		"./assets/car_m.png",
+		"./assets/car_b.png",
+		vect3_new(1, 1, 1),
+		vect3_new(0, 0, +4),
+		vect3_new(0.0, 2.5, 0.0)
+	);*/
 
 	/*load_mesh_with_pbr(
 		"./assets/ironman.obj",
@@ -442,27 +445,21 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			
 			//Multiply the world matrix with the original vertex vector
 			transformed_vertex = mat4_mul_vect4(world_matrix, transformed_vertex);
-			
-			//Multiply the view matrix with the world matrix transformed vector to transform the scene to camera space
-			transformed_vertex = mat4_mul_vect4(view_matrix, transformed_vertex);
-			
 
+			transformed_vertex_tangent = mat4_mul_vect3_no_translation(world_matrix, transformed_vertex_tangent);
+			transformed_vertex_bitangent = mat4_mul_vect3_no_translation(world_matrix, transformed_vertex_bitangent);
+			
 			//Multiply the normal matrix with the original normal vector
 			transformed_vertex_normal = mat4_mul_vect3_no_translation(normal_matrix, transformed_vertex_normal);
-			transformed_vertex_tangent = mat4_mul_vect3_no_translation(normal_matrix,  transformed_vertex_tangent);
-			transformed_vertex_bitangent = mat4_mul_vect3_no_translation(normal_matrix, transformed_vertex_bitangent);
 
-			//Multiply the view matrix with the normal matrix transformed vector to transform the normals to camera space
-			transformed_vertex_normal = mat4_mul_vect3_no_translation(view_matrix, transformed_vertex_normal);
-			transformed_vertex_tangent = mat4_mul_vect3_no_translation(view_matrix, transformed_vertex_tangent);
-			transformed_vertex_bitangent = mat4_mul_vect3_no_translation(view_matrix, transformed_vertex_bitangent);
+			//Multiply the view matrix with the world matrix transformed vector to transform the scene to camera space
+			transformed_vertex = mat4_mul_vect4(view_matrix, transformed_vertex);
 
 			//Save transformed vertex in the array of transformed vertices
 			transformed_vertices[j] = transformed_vertex;
 
 			//Save transformed vertex normal in the array of transfored normals
 			transformed_vertex_normals[j] = transformed_vertex_normal;
-
 			transformed_vertex_tangents[j] = transformed_vertex_tangent;
 			transformed_vertex_bitangents[j] = transformed_vertex_bitangent;
 		}
@@ -585,33 +582,6 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			unpack_color(vertex_color_b, &vertex_colors[1].x, &vertex_colors[1].y, &vertex_colors[1].z, &vertex_colors[1].w);
 			unpack_color(vertex_color_c, &vertex_colors[2].x, &vertex_colors[2].y, &vertex_colors[2].z, &vertex_colors[2].w);
 
-
-			////Pack the type vect3 light color into type uint32
-			//uint32_t light_color = pack_color(get_light_color().x, get_light_color().y, get_light_color().z, 1.0);
-
-			////Calculate the triangle color based on the light angle	
-			//uint32_t diffuse_color = light_apply_intensity(light_color, diffuse_intensity_factor);
-			//uint32_t ambient_color = light_apply_intensity(light_color, get_light_ambient_strgenth());
-			//uint32_t specular_color = light_apply_intensity(light_color, specular_intensity_factor * get_material_specular_strength());
-
-			//vect4_t diffuse_light = { 0,0,0,0 };
-			//vect4_t ambient_light = { 0,0,0,0 };
-			//vect4_t specular_light = { 0,0,0,0 };
-
-			//unpack_color(diffuse_color, &diffuse_light.x, &diffuse_light.y, &diffuse_light.z, &diffuse_light.w);
-			//unpack_color(ambient_color, &ambient_light.x, &ambient_light.y, &ambient_light.z, &ambient_light.w);
-			//unpack_color(specular_color, &specular_light.x, &specular_light.y, &specular_light.z, &specular_light.w);
-			//
-			//vect3_t unpacked_color = vect3_add(vect3_from_vect4(ambient_light), 
-			//	vect3_add(vect3_from_vect4(diffuse_light), vect3_from_vect4(specular_light)));
-			//unpacked_color = vect3_div(unpacked_color, 3.0);
-
-			//unpacked_color.x *= mesh_color.x;
-			//unpacked_color.y *= mesh_color.y;
-			//unpacked_color.z *= mesh_color.z;
-
-			//Pack the final color into uint32_t
-			//uint32_t triangle_color = pack_color(unpacked_color.x, unpacked_color.y, unpacked_color.z, 1.0); //Assuming full opacity
 
 
 			//Save the projected 2d vertex in the array of projected triangle points

@@ -49,7 +49,7 @@ uint32_t light_apply_intensity(uint32_t original_color, float percentage_factor)
 /// </summary>
 
 uint32_t simple_phong_reflection(vect3_t normal, vect3_t light_direction, vect3_t view_direction,
-	uint32_t material_color, float shininess, float ambient_strength, float specular_strength) {
+	uint32_t texture_pixel, float shininess, float ambient_strength, float specular_strength) {
 
 	//normalize the input vector
 	vect3_normalize(&normal);
@@ -58,7 +58,7 @@ uint32_t simple_phong_reflection(vect3_t normal, vect3_t light_direction, vect3_
 
 	//unpack the material color and assign r,g,b,a to diffuse color
 	vect4_t diffuse_color = vect4_new(0.0, 0.0, 0.0, 0.0);
-	unpack_color(material_color, &diffuse_color.x, &diffuse_color.y, &diffuse_color.z, &diffuse_color.w);
+	unpack_color(texture_pixel, &diffuse_color.x, &diffuse_color.y, &diffuse_color.z, &diffuse_color.w);
 
 	//Ambient component
 	//vect3_t ambient = vect3_mul(get_light_color(), 0.2f);
@@ -96,9 +96,24 @@ uint32_t simple_phong_reflection(vect3_t normal, vect3_t light_direction, vect3_
 	};
 
 	//Combine all components 
-	vect3_t phong_color = vect3_add(ambient, vect3_add(diffuse, specular));
+	vect3_t phong_color = {
+
+		ambient.x + diffuse.x + specular.x,
+		ambient.y + diffuse.y + specular.y,
+		ambient.z + diffuse.z + specular.z,
+
+		/*specular.x,
+		specular.y,
+		specular.z,*/
+
+		/*ambient.x + specular.x,
+		ambient.y + specular.y,
+		ambient.z + specular.z,*/
+
+
+	};
 	
-	phong_color = vect3_div(phong_color, 1.0f); //normalize the color
+	//phong_color = vect3_div(phong_color, 1.0f); //normalize the color
 
 	//vect4_t result = mul_colors(vect4_from_vect3(phong_color), vect4_new(1.0f,1.0f,1.0f,1.0f));
 	//vect4_t result = mul_colors(vect4_from_vect3(phong_color), diffuse_color);
@@ -220,6 +235,8 @@ uint32_t phong_reflection(vect3_t normal, vect3_t tangent, vect3_t bitangent, ve
 		glow_color.z * glow_intensity + specular.z,
 	};
 
+
+	//Combine all components
 	vect3_t result = {
 		ambient.x + diffuse_normal.x + specular.x,
 		ambient.y + diffuse_normal.y + specular.y,
