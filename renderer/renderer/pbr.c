@@ -76,7 +76,7 @@ uint32_t BRDF_PBR_MetallicRoughness(vect3_t normal, vect3_t tangent, vect3_t bit
     unpack_color(normal_map, &unpacked_normal.x, &unpacked_normal.y, &unpacked_normal.z, &unpacked_normal.w);
 
     //transform tangent normal vector from [0, 1] to range [-1, 1] 
-    vect3_t tangent_space_normal = vect3_sub(vect3_mul(vect3_from_vect4(unpacked_normal), 2.0f), vect3_new(1.0f, 1.0f, 1.0f, 1.0f));
+    vect3_t tangent_space_normal = vect3_sub(vect3_mul(vect3_from_vect4(unpacked_normal), 2.0f), vect3_new(1.0f, 1.0f, 1.0f));
     vect3_normalize(&tangent_space_normal);
 
     ///Transform the tangent space normal to worldspace and became perterbed normal
@@ -199,7 +199,7 @@ uint32_t BRDF_PBR_SpecularGlossiness(vect3_t normal, vect3_t tangent, vect3_t bi
   
 
     //transform tangent normal vector from [0, 1] to range [-1, 1] 
-    vect3_t tangent_space_normal = vect3_sub(vect3_mul(vect3_from_vect4(unpacked_normal), 2.0f), vect3_new(1.0f, 1.0f, 1.0f, 1.0f));
+    vect3_t tangent_space_normal = vect3_sub(vect3_mul(vect3_from_vect4(unpacked_normal), 2.0f), vect3_new(1.0f, 1.0f, 1.0f));
     vect3_normalize(&tangent_space_normal);
 
     ///Transform the tangent space normal to worldspace and became perterbed normal
