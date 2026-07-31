@@ -336,7 +336,7 @@ void process_input(void)
 //  `-> |  World space | <-- multiply by world matrix
 //	    +--------------+
 //	    |   +--------------+
-//      `-> |  View space  | <-- multiply by view matrix
+//      `-> |  View space  | <-- multiply by view matrix - aka "Camera Space"
 //	        +--------------+
 //	        |   +--------------+
 //          `-> |    Clipping  | <-- clip against six frustum planes 
@@ -345,7 +345,7 @@ void process_input(void)
 //              `-> |  Projection  | <-- multiply by projection matrix  
 //				    +--------------+		
 //                  |   +--------------+
-//                  `-> |  Image Space | <-- apply perspective divide
+//                  `-> |  Image Space | <-- apply perspective divide - aka "Clip Space"
 //				        +--------------+		
 //					    |	+--------------+
 //                      `-> | Screen Space | <-- ready to render
@@ -354,7 +354,7 @@ void process_input(void)
 
 void process_graphic_pipeline_stages(mesh_t* mesh){
 
-	//Create  scale, rotation and translation matrix that will be used to multiply the mesh vertices
+	//Create  scale, rotation and translation matrix that will be used to multiply the mesh vertices - aka model transform 
 	mat4_t scale_matrix = mat4_make_scale(mesh->scale.x, mesh->scale.y, mesh->scale.z);
 	mat4_t rotation_matrix_x = mat4_make_rotation_x(mesh->rotation.x);
 	mat4_t rotation_matrix_y = mat4_make_rotation_y(mesh->rotation.y);
@@ -416,7 +416,7 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 		vertex_colors[1] = vect4_new(0.0, 0.0, 0.0, 0.0);
 		vertex_colors[2] = vect4_new(0.0, 0.0, 0.0, 0.0);
 
-		//Loop through all three vertices of this current face and apply transformation
+		//Loop through all three vertices of this current face and apply Model View transformation
 		for (int j = 0; j < 3; j++) {
 
 			//load each vertex of triangle of position, normal, tangent and bitangent values
@@ -425,7 +425,7 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			vect3_t transformed_vertex_tangent = vertex_tangents[j];
 			vect3_t transformed_vertex_bitangent = vertex_bitangents[j];
 
-			//Create a world matrix combining scale, rotation and translation
+			///Create a world matrix combining scale, rotation and translation
 			world_matrix = mat4_identity();
 
 			//Multiply all matrices and load the world matrix
@@ -452,7 +452,7 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			//Multiply the normal matrix with the original normal vector
 			transformed_vertex_normal = mat4_mul_vect3_no_translation(normal_matrix, transformed_vertex_normal);
 
-			//Multiply the view matrix with the world matrix transformed vector to transform the scene to camera space
+			//Multiply the view matrix with the world matrix transformed vector to transform the scene to view/camera space
 			transformed_vertex = mat4_mul_vect4(view_matrix, transformed_vertex);
 
 			//Save transformed vertex in the array of transformed vertices
@@ -512,7 +512,7 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 
 			//Loop through all three vertices of this current face and apply projection
 			for (int j = 0; j < 3; j++) {
-				//Project the current vertex using a perspective projection matrix
+				///Project the current vertex using a perspective projection matrix
 				projected_points[j] = mat4_mul_vect4(proj_matrix, triangle_after_clipping.points[j]);
 
 				//Perform perspective divide -> which means all vertices are now in NDC (normalized device coordinates)
@@ -524,6 +524,8 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 				//Invert the y value to account for flipped screen y coordinate
 				projected_points[j].y *= -1;
 
+
+				///
 				//Scale into the viewport -> all vertices are now in screen space
 				projected_points[j].x *= (get_window_width() / 2.0);
 				projected_points[j].y *= (get_window_height() / 2.0);
@@ -569,7 +571,6 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			uint32_t vertex_color_a = simple_phong_reflection(transformed_vertex_normals[0], get_light_direction(), view_direction_a,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
-
 			uint32_t vertex_color_b = simple_phong_reflection(transformed_vertex_normals[1], get_light_direction(), view_direction_b,
 				get_material_color(), get_material_shininess(), get_light_ambient_strgenth(), get_material_specular_strength());
 
@@ -581,7 +582,6 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 			unpack_color(vertex_color_a, &vertex_colors[0].x, &vertex_colors[0].y, &vertex_colors[0].z, &vertex_colors[0].w);
 			unpack_color(vertex_color_b, &vertex_colors[1].x, &vertex_colors[1].y, &vertex_colors[1].z, &vertex_colors[1].w);
 			unpack_color(vertex_color_c, &vertex_colors[2].x, &vertex_colors[2].y, &vertex_colors[2].z, &vertex_colors[2].w);
-
 
 
 			//Save the projected 2d vertex in the array of projected triangle points
@@ -679,7 +679,7 @@ void update(void){
 }
 
 //////////////////////////////////////////////////////////////////////////////////
-// Render function to draw objects on the display
+/// Render function to draw objects on the display - ready to rasterization phase
 //////////////////////////////////////////////////////////////////////////////////
 void render(void){
 
@@ -794,7 +794,7 @@ void free_resource(void){
 }
 
 //////////////////////////////////////////////////////////////////////////////////
-// Main funtion of this tiny software rasterazation renderer
+// Main funtion of this tiny software rasterization renderer
 //////////////////////////////////////////////////////////////////////////////////
 
 int main(int argc, char* args[]){	
