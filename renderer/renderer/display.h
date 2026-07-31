@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include <sdl.h>
+#include <SDL.h>
 #include"vector.h"
 
 #define FPS 60
