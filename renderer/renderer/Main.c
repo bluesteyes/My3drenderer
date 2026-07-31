@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include <sdl.h>
+#include <SDL.h>
 #include "mesh.h"
 #include "material.h"
 #include "array.h"

@@ -1,0 +1,19 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "C:/SDL2/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "_CONSOLE",
+                "_CRT_SECURE_NO_WARNINGS"
+            ],
+            "cStandard": "c17",
+            "intelliSenseMode": "windows-msvc-x64"
+        }
+    ],
+    "version": 4
+}
