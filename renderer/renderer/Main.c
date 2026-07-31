@@ -15,6 +15,7 @@
 #include "texture.h"
 #include "light.h"
 #include "pbr.h"
+#include "settings.h"
 
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -43,6 +44,26 @@ mat4_t view_matrix;
 mat4_t proj_matrix;
 mat4_t normal_matrix;
 
+//////////////////////////////////////////////////////////////////////////////////
+// (Re)build the perspective projection matrix and frustum planes from the
+// current window size. Called at startup and whenever the resolution changes.
+//////////////////////////////////////////////////////////////////////////////////
+void recalculate_projection(void){
+
+	float aspect_y = (float)(get_window_height()) / (float)(get_window_width());
+	float aspect_x = (float)(get_window_width()) / (float)(get_window_height());
+	float fov_y = 3.1415926f / 3.0f; //the same as 60 degree
+	float fov_x = atan(tan(fov_y/2) * aspect_x) * 2.0f;
+
+	float z_near = 1.0f;
+	float z_far = 20.0f;
+
+	proj_matrix = mat4_make_perspective(fov_y, aspect_y, z_near, z_far);
+
+	//Initialize the frustum plane with a point and normal
+	init_frustum_planes(fov_x, fov_y, z_near, z_far);
+}
+
 
 //////////////////////////////////////////////////////////////////////////////////
 // setup functions to initialize variables and objects
@@ -67,19 +88,8 @@ void setup()
 	set_render_method(RENDER_WIRE);
 	set_cull_method(CULL_BACKFACE);
 
-	//Initialize the perspective projection matrix
-	float aspect_y = (float)(get_window_height()) / (float)(get_window_width());
-	float aspect_x = (float)(get_window_width()) / (float)(get_window_height());
-	float fov_y = 3.1415926f / 3.0f; //the same as 60 degree
-	float fov_x = atan(tan(fov_y/2) * aspect_x) * 2.0f;
-
-	float z_near = 1.0f;
-	float z_far = 20.0f;
-
-	proj_matrix = mat4_make_perspective(fov_y, aspect_y, z_near, z_far);
-
-	//Initialize the frustum plane with a point and normal
-	init_frustum_planes(fov_x, fov_y, z_near, z_far);
+	//Initialize the perspective projection matrix and frustum planes
+	recalculate_projection();
 
 	//Loads the vertex and faces values for the mesh data structure
 	//load_mesh("./assets/runway.obj", "./assets/runway.png", vect3_new(1, 1, 1), vect3_new(0, -1.5, +23), vect3_new(0, 0, 0));
@@ -233,7 +243,13 @@ void process_input(void)
 			break;
 		case SDL_KEYDOWN:
 			if (event.key.keysym.sym == SDLK_ESCAPE){
-				is_running = false;
+				settings_toggle();
+				break;
+			}
+
+			// While the settings overlay is open, game controls are ignored
+			if (settings_is_open()){
+				settings_handle_event(&event);
 				break;
 			}
 			if (event.key.keysym.sym == SDLK_1){
@@ -323,6 +339,10 @@ void process_input(void)
 				set_camera_position(vect3_sub(get_camera_position(), get_camera_fwd_velocity()));
 				break;
 			}
+			break;
+		case SDL_MOUSEBUTTONDOWN:
+			// Only the settings overlay consumes mouse clicks
+			settings_handle_event(&event);
 			break;
 		}
 	};
@@ -644,6 +664,25 @@ void process_graphic_pipeline_stages(mesh_t* mesh){
 //////////////////////////////////////////////////////////////////////////////////
 void update(void){
 	
+	//Adopt the OS-reported window size when the user drag-resizes the window
+	handle_window_resize();
+
+	//If the window was resized (drag or resolution preset), rebuild the
+	//projection matrix and frustum planes for the new aspect ratio
+	static int last_window_width = 0;
+	static int last_window_height = 0;
+	if (get_window_width() != last_window_width || get_window_height() != last_window_height){
+		last_window_width = get_window_width();
+		last_window_height = get_window_height();
+		recalculate_projection();
+	}
+
+	//While the settings overlay is open, the 3D scene is not updated
+	if (settings_is_open()){
+		num_triangles_to_render = 0;
+		return;
+	}
+
 	//Wait some time until reaching the target frame time in miliseconds
 	int time_to_wait = FRAME_TARGET_TIME - (SDL_GetTicks() - previous_frame_time);
 
@@ -779,6 +818,11 @@ void render(void){
 			draw_rect(triangle.points[1].x - 3, triangle.points[1].y - 3, 6, 6, 0xFF0000FF); //draw vertex b
 			draw_rect(triangle.points[2].x - 3, triangle.points[2].y - 3, 6, 6, 0xFF0000FF); //draw vertex c
 		}	
+	}
+
+	//Draw the settings overlay on top of the rendered frame
+	if (settings_is_open()){
+		settings_draw();
 	}
 
 	//finally draw the color buffer to the SDL window
