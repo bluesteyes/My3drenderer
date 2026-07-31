@@ -11,8 +11,8 @@
  static uint32_t* color_buffer = NULL;
  static SDL_Texture* color_buffer_texture = NULL;
 
- static int window_width = 800;
- static int window_height = 600;
+ static int window_width = 1280;
+ static int window_height = 720;
 
 
  float gamma_correct(float value, float gamma) {
@@ -131,49 +131,21 @@ vect4_t mul_colors(vect4_t c1, vect4_t  c2) {
  }
 
 
-bool initialize_window(void){
-	if (SDL_Init(SDL_INIT_EVERYTHING) != 0){
-		fprintf(stderr, "Error initializing SDL. \n");
-		return false;
+// (Re)allocate the color buffer, z buffer and streaming texture for a
+// given window size. Used at startup and whenever the resolution changes.
+static void recreate_buffers(int width, int height){
+	free(color_buffer);
+	free(z_buffer);
+	if (color_buffer_texture != NULL){
+		SDL_DestroyTexture(color_buffer_texture);
 	}
 
-	// Use SDL to query what is the fullscreen max. width and height
-	SDL_DisplayMode display_mode;
-	SDL_GetCurrentDisplayMode(0, &display_mode);
-	int fullscreen_width = display_mode.w;
-	int fullscreen_height = display_mode.h;
-	window_width = fullscreen_width / 1;
-	window_height = fullscreen_height / 1;
+	window_width = width;
+	window_height = height;
 
-	// Create a SDL window		
-	window = SDL_CreateWindow(
-		NULL,
-		SDL_WINDOWPOS_CENTERED,
-		SDL_WINDOWPOS_CENTERED,
-		fullscreen_width,
-		fullscreen_height,
-		SDL_WINDOW_BORDERLESS
-	);
-	if (!window){
-		fprintf(stderr, "Error creating SDL window. \n");
-		return false;
-	}
-
-	// Create a SDL renderer
-	renderer = SDL_CreateRenderer(window, -1, 0);
-
-	if (!renderer){
-		fprintf(stderr, "Error creating SDL renderer. \n");
-		return false;
-	}
-
-	SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN);
-
-	// Allocate the required memory in bytes to hold the color buffer and z buffer
 	color_buffer = (uint32_t*)malloc(sizeof(uint32_t) * window_width * window_height);
 	z_buffer = (float*)malloc(sizeof(float) * window_width * window_height);
 
-	// Creating a SDL texture that is used to display the color buffer
 	color_buffer_texture = SDL_CreateTexture(
 		renderer,
 		SDL_PIXELFORMAT_RGBA32,
@@ -181,8 +153,81 @@ bool initialize_window(void){
 		window_width,
 		window_height
 	);
+}
+
+bool initialize_window(void){
+	if (SDL_Init(SDL_INIT_EVERYTHING) != 0){
+		fprintf(stderr, "Error initializing SDL. \n");
+		return false;
+	}
+
+	// Create a resizable window (default 1280x720; resolution presets and
+	// drag-resizing both go through set_window_resolution / handle_window_resize)
+	window = SDL_CreateWindow(
+		"My3D Renderer",
+		SDL_WINDOWPOS_CENTERED,
+		SDL_WINDOWPOS_CENTERED,
+		window_width,
+		window_height,
+		SDL_WINDOW_RESIZABLE
+	);
+	if (!window){
+		fprintf(stderr, "Error creating SDL window. \n");
+		return false;
+	}
+
+	// Use SDL's software renderer: this project is a CPU rasterizer anyway,
+	// and the GPU renderers (D3D/GL) misbehave under Windows DPI virtualization
+	// (viewport offset / mirrored output on scaled displays)
+	renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+
+	if (!renderer){
+		fprintf(stderr, "Error creating SDL renderer. \n");
+		return false;
+	}
+
+	recreate_buffers(window_width, window_height);
 
 	return true;
+}
+
+// Switch to one of the resolution presets (from the settings overlay)
+void set_window_resolution(int width, int height){
+	SDL_SetWindowSize(window, width, height);
+	recreate_buffers(width, height);
+}
+
+// Called when the user drag-resizes the window: adopt the OS-reported
+// window size, recreating buffers only when the size actually changed
+void handle_window_resize(void){
+	int width = 0;
+	int height = 0;
+	SDL_GetWindowSize(window, &width, &height);
+	if (width != window_width || height != window_height){
+		recreate_buffers(width, height);
+	}
+}
+
+// Alpha-blend a solid color over the whole frame (used for the settings dim)
+void draw_overlay(uint32_t color, float alpha){
+	float inv_alpha = 1.0f - alpha;
+
+	float or = ((color >> 16) & 0xFF) * alpha;
+	float og = ((color >> 8) & 0xFF) * alpha;
+	float ob = (color & 0xFF) * alpha;
+
+	for (int i = 0; i < window_width * window_height; i++){
+		uint32_t dst = color_buffer[i];
+		float dr = ((dst >> 16) & 0xFF) * inv_alpha;
+		float dg = ((dst >> 8) & 0xFF) * inv_alpha;
+		float db = (dst & 0xFF) * inv_alpha;
+
+		uint32_t r = (uint32_t)(or + dr) & 0xFF;
+		uint32_t g = (uint32_t)(og + dg) & 0xFF;
+		uint32_t b = (uint32_t)(ob + db) & 0xFF;
+
+		color_buffer[i] = 0xFF000000 | (r << 16) | (g << 8) | b;
+	}
 }
 
 void draw_pixel(int x, int y, uint32_t color){

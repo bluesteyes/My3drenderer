@@ -42,6 +42,11 @@ bool initialize_window(void);
 int get_window_width(void);
 int get_window_height(void);
 
+void set_window_resolution(int width, int height);
+void handle_window_resize(void);
+void draw_overlay(uint32_t color, float alpha);
+void destroy_window(void);
+
 void set_cull_method(int method);
 void set_render_method(int method);
 bool is_cull_backface(void);
