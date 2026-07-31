@@ -240,6 +240,6 @@
 
 ## 9. 构建
 
-- 依赖：Visual Studio 2022（v143），SDL2 安装于 `C:\SDL2`（头文件路径在 `renderer.vcxproj` 中硬编码）。
+- 依赖：Visual Studio（平台工具集 v145，即 VS 2026+；若使用 VS 2022 请在 IDE 中右键解决方案 → "Retarget solution" 改回 v143），SDL2 安装于 `C:\SDL2`（头文件路径在 `renderer.vcxproj` 中硬编码）。
 - 打开 `renderer/renderer.sln` 直接生成；模型与贴图位于 `renderer/renderer/assets/`。
 - VS Code 用户：`.vscode/c_cpp_properties.json` 已配置 SDL2 includePath 供 IntelliSense 使用。
